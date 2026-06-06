@@ -15,7 +15,8 @@ CODEC_VALUES=$(IFS='|'; echo "${!CODEC_ARRAY[*]}")
 # выдаём возможные рендереры
 RENDER_VALUES="opengl|opengles2|opengles|metal|software"
 
-
+# гасить ли экран телефона
+SCREEN_OFF_VALUES="yes|no"
 
 # собираем в массив все пользовательские опции
 SCRCPY_OPTIONS=$(zenity --forms \
@@ -23,7 +24,9 @@ SCRCPY_OPTIONS=$(zenity --forms \
     --add-combo="Codec" \
     --combo-values="$CODEC_VALUES" \
     --add-combo="Render" \
-    --combo-values="$RENDER_VALUES")
+    --combo-values="$RENDER_VALUES" \
+    --add-combo="Display off" \
+    --combo-values="$SCREEN_OFF_VALUES")
 # получаем код ошибки zenity
 ZENITY_EXIT_CODE=$?
 
@@ -31,17 +34,23 @@ declare -a SCRCPY_OPTIONS_A
 if [ "$ZENITY_EXIT_CODE" -eq 0 ]; then
     mapfile -t SCRCPY_OPTIONS_A <<< "$SCRCPY_OPTIONS"
 else
-    echo error
+    echo exit
     exit 0
 fi
 
 # переформатируем опции
 # отдаём название кодека и возвращаем строку кодека
-SCRCPY_OPTIONS[0]="${CODEC_ARRAY[${SCRCPY_OPTIONS[0]}]}"
+SCRCPY_OPTIONS_A[0]="${CODEC_ARRAY[${SCRCPY_OPTIONS_A[0]}]}"
 # добавляем флаг рендера
-SCRCPY_OPTIONS[1]="--render-driver=${SCRCPY_OPTIONS[1]}"
+SCRCPY_OPTIONS_A[1]="--render-driver=${SCRCPY_OPTIONS_A[1]}"
+# отключаем экран
+case "${SCRCPY_OPTIONS_A[2]}" in
+    (yes)   SCRCPY_OPTIONS_A[2]="--turn-screen-off" ;;
+    (no)    SCRCPY_OPTIONS_A[2]="" ;;
+esac
 
 
-./scrcpy ${SCRCPY_OPTIONS[0]} ${SCRCPY_OPTIONS[1]}
+./scrcpy ${SCRCPY_OPTIONS_A[@]}
 
 exit 0
+./scrcpy ${SCRCPY_OPTIONS_A[0]} ${SCRCPY_OPTIONS_A[1]} ${SCRCPY_OPTIONS_A[2]}
