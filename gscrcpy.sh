@@ -1,5 +1,10 @@
 #!/bin/bash
 
+( adb wait-for-device ) | zenity --title="gscrcpi" --progress --text="Ожидание подключения устройства" --pulsate --auto-close
+
+tail -f /dev/null | zenity --title=gscrcpi --progress --text="Сбор информации" --pulsate --auto-close &
+SBOR=$!
+
 ANDROID_VERSION=$(adb shell getprop ro.build.version.release)
 if [ "$ANDROID_VERSION" -gt 10 ]; then
     declare -A AUDIO_CODEC_ARRAY
@@ -31,6 +36,8 @@ RENDER_VALUES="opengl|opengles2|opengles|metal|software"
 
 # гасить ли экран телефона
 SCREEN_OFF_VALUES="yes|no"
+
+kill $SBOR
 
 # собираем в массив все пользовательские опции
 SCRCPY_OPTIONS=$(zenity --forms \
